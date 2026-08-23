@@ -1,0 +1,2162 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pari Hamirwasia | Psychology × AI × Research</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2128;
+            --fg-primary: #f0f6fc;
+            --fg-secondary: #8b949e;
+            --fg-muted: #6e7681;
+            --accent-blue: #58a6ff;
+            --accent-lavender: #a78bfa;
+            --accent-sage: #7ecfb3;
+            --accent-coral: #f78166;
+            --border-color: #30363d;
+            --glass-bg: rgba(22, 27, 34, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--fg-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .font-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Grain overlay */
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* Glass effect */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--fg-muted);
+        }
+
+        /* Navigation */
+        .nav-link {
+            position: relative;
+            color: var(--fg-secondary);
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: var(--fg-primary);
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-lavender));
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Hero portrait */
+        .portrait-container {
+            position: relative;
+        }
+        .portrait-frame {
+            position: relative;
+            border-radius: 50% 40% 60% 45% / 55% 48% 52% 47%;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .portrait-frame:hover {
+            border-radius: 45% 55% 42% 58% / 52% 45% 55% 48%;
+        }
+        .portrait-glow {
+            position: absolute;
+            inset: -20px;
+            background: radial-gradient(circle at center, var(--accent-blue) 0%, transparent 70%);
+            opacity: 0.15;
+            filter: blur(30px);
+            z-index: -1;
+        }
+        .portrait-shape {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            opacity: 0.3;
+        }
+
+        /* Interactive word bubbles */
+        .word-bubble {
+            position: absolute;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            white-space: nowrap;
+        }
+        .word-bubble:hover {
+            transform: scale(1.1) translateY(-2px);
+            z-index: 10;
+        }
+        .word-bubble .tooltip {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            padding: 10px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            text-transform: none;
+            letter-spacing: normal;
+            width: max-content;
+            max-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        .word-bubble:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
+            color: var(--bg-primary);
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.02em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--accent-lavender), var(--accent-coral));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px -10px rgba(88, 166, 255, 0.4);
+        }
+        .btn-primary:hover::before {
+            opacity: 1;
+        }
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: transparent;
+            color: var(--fg-primary);
+            font-weight: 500;
+            font-size: 14px;
+            letter-spacing: 0.02em;
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent-lavender);
+            background: rgba(167, 139, 250, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Section styling */
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 300;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+        .section-subtitle {
+            font-size: 13px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--fg-muted);
+        }
+
+        /* Variable cards */
+        .variable-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .variable-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent-blue)), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .variable-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--card-accent, var(--accent-blue));
+        }
+        .variable-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Research cards */
+        .research-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+        }
+        .research-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.5);
+            border-color: var(--accent-blue);
+        }
+        .research-card-header {
+            padding: 28px 28px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .research-card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .research-card.expanded .research-card-body {
+            max-height: 300px;
+        }
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-radius: 20px;
+            background: rgba(88, 166, 255, 0.1);
+            color: var(--accent-blue);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+        }
+
+        /* Timeline */
+        .timeline-item {
+            position: relative;
+            padding-left: 40px;
+            padding-bottom: 48px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 24px;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent-blue), transparent);
+        }
+        .timeline-item:last-child::before {
+            display: none;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 6px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .timeline-dot-inner {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+        }
+
+        /* Neural network canvas */
+        #neural-canvas {
+            width: 100%;
+            height: 400px;
+            border-radius: 20px;
+            background: radial-gradient(ellipse at center, rgba(88, 166, 255, 0.05) 0%, transparent 70%);
+        }
+
+        /* Skills constellation */
+        #constellation-canvas {
+            width: 100%;
+            height: 500px;
+            border-radius: 20px;
+        }
+
+        /* Idea cards */
+        .idea-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+        }
+        .idea-card:hover {
+            border-color: var(--accent-sage);
+            transform: scale(1.02);
+        }
+        .idea-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-top: 16px;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+        }
+        .idea-card.revealed .idea-step {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .idea-step-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        /* Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 4/3;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            background: var(--bg-card);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .gallery-item:hover img {
+            transform: scale(1.08);
+        }
+        .gallery-caption {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(13, 17, 23, 0.95), transparent 60%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .gallery-item:hover .gallery-caption {
+            opacity: 1;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .lightbox.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--fg-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .lightbox-close:hover {
+            background: var(--accent-coral);
+            border-color: var(--accent-coral);
+        }
+
+        /* Why work cards */
+        .why-card {
+            background: linear-gradient(135deg, var(--bg-card), rgba(88, 166, 255, 0.05));
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .why-card:hover {
+            transform: translateY(-8px) rotateY(2deg);
+            border-color: var(--accent-lavender);
+            box-shadow: 0 20px 60px -20px rgba(167, 139, 250, 0.3);
+        }
+
+        /* Collab cards */
+        .collab-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 36px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .collab-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, var(--collab-glow, var(--accent-blue)) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+        .collab-card:hover::after {
+            opacity: 0.08;
+        }
+        .collab-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--collab-border, var(--accent-blue));
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Stagger children */
+        .stagger-children > * {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .stagger-children.visible > *:nth-child(1) { transition-delay: 0.05s; opacity: 1; transform: translateY(0); }
+        .stagger-children.visible > *:nth-child(2) { transition-delay: 0.1s; opacity: 1; transform: translateY(0); }
+        .stagger-children.visible > *:nth-child(3) { transition-delay: 0.15s; opacity: 1; transform: translateY(0); }
+        .stagger-children.visible > *:nth-child(4) { transition-delay: 0.2s; opacity: 1; transform: translateY(0); }
+        .stagger-children.visible > *:nth-child(5) { transition-delay: 0.25s; opacity: 1; transform: translateY(0); }
+        .stagger-children.visible > *:nth-child(6) { transition-delay: 0.3s; opacity: 1; transform: translateY(0); }
+        .stagger-children.visible > *:nth-child(7) { transition-delay: 0.35s; opacity: 1; transform: translateY(0); }
+
+        /* Flow diagram */
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 40px 0;
+        }
+        .flow-node {
+            padding: 16px 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 14px;
+            letter-spacing: 0.03em;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .flow-node:hover {
+            border-color: var(--accent-blue);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px -10px var(--accent-blue);
+        }
+        .flow-arrow {
+            color: var(--fg-muted);
+            font-size: 20px;
+        }
+
+        /* Intersection cards */
+        .intersection-card {
+            padding: 20px 28px;
+            background: rgba(126, 207, 179, 0.08);
+            border: 1px solid rgba(126, 207, 179, 0.2);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        .intersection-card:hover {
+            background: rgba(126, 207, 179, 0.12);
+            border-color: var(--accent-sage);
+        }
+
+        /* Mobile nav */
+        .mobile-menu {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+        .mobile-menu.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .mobile-menu a {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--fg-primary);
+            transition: color 0.3s ease;
+        }
+        .mobile-menu a:hover {
+            color: var(--accent-blue);
+        }
+
+        /* Hamburger */
+        .hamburger {
+            width: 32px;
+            height: 24px;
+            position: relative;
+            cursor: pointer;
+        }
+        .hamburger span {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--fg-primary);
+            transition: all 0.3s ease;
+        }
+        .hamburger span:nth-child(1) { top: 0; }
+        .hamburger span:nth-child(2) { top: 11px; }
+        .hamburger span:nth-child(3) { bottom: 0; }
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg);
+            top: 11px;
+        }
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg);
+            bottom: 11px;
+        }
+
+        /* Floating shapes */
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            pointer-events: none;
+            animation: float 20s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        /* Magnetic button effect */
+        .magnetic-btn {
+            transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Grain Overlay -->
+    <div class="grain-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="#home" class="font-serif text-xl font-semibold tracking-wide">PH</a>
+            
+            <!-- Desktop Nav -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#home" class="nav-link text-sm">Home</a>
+                <a href="#about" class="nav-link text-sm">About</a>
+                <a href="#research" class="nav-link text-sm">Research</a>
+                <a href="#experience" class="nav-link text-sm">Experience</a>
+                <a href="#ideas" class="nav-link text-sm">Ideas</a>
+                <a href="#collaborate" class="nav-link text-sm">Collaborate</a>
+                <a href="#contact" class="nav-link text-sm">Contact</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button class="hamburger md:hidden" id="menuToggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu md:hidden" id="mobileMenu">
+        <a href="#home" onclick="closeMobileMenu()">Home</a>
+        <a href="#about" onclick="closeMobileMenu()">About</a>
+        <a href="#research" onclick="closeMobileMenu()">Research</a>
+        <a href="#experience" onclick="closeMobileMenu()">Experience</a>
+        <a href="#ideas" onclick="closeMobileMenu()">Ideas</a>
+        <a href="#collaborate" onclick="closeMobileMenu()">Collaborate</a>
+        <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen relative flex items-center pt-20 overflow-hidden">
+        <!-- Background Shapes -->
+        <div class="floating-shape w-96 h-96 bg-[#58a6ff] top-20 -left-48"></div>
+        <div class="floating-shape w-72 h-72 bg-[#a78bfa] bottom-20 right-10" style="animation-delay: -7s;"></div>
+        <div class="floating-shape w-64 h-64 bg-[#7ecfb3] top-1/2 left-1/3" style="animation-delay: -14s;"></div>
+
+        <div class="max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-2 gap-16 items-center relative z-10">
+            <!-- Left Content -->
+            <div class="order-2 lg:order-1">
+                <p class="section-subtitle mb-6 reveal">Pari Hamirwasia</p>
+                <h1 class="font-serif section-title mb-8 reveal" style="transition-delay: 0.1s;">
+                    I study why humans do what they do.
+                </h1>
+                <p class="text-lg text-[#8b949e] mb-4 reveal" style="transition-delay: 0.2s;">
+                    Understanding humans. Exploring behaviour. Building at the intersection of psychology and technology.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-10 reveal" style="transition-delay: 0.3s;">
+                    <span class="text-sm px-3 py-1 rounded-full border border-[#30363d] text-[#8b949e]">Psychology</span>
+                    <span class="text-sm px-3 py-1 rounded-full border border-[#30363d] text-[#8b949e]">Neuroscience</span>
+                    <span class="text-sm px-3 py-1 rounded-full border border-[#30363d] text-[#8b949e]">Research</span>
+                    <span class="text-sm px-3 py-1 rounded-full border border-[#30363d] text-[#8b949e]">AI</span>
+                    <span class="text-sm px-3 py-1 rounded-full border border-[#30363d] text-[#8b949e]">Human Behaviour</span>
+                    <span class="text-sm px-3 py-1 rounded-full border border-[#30363d] text-[#8b949e]">Innovation</span>
+                </div>
+                <div class="flex flex-wrap gap-4 reveal" style="transition-delay: 0.4s;">
+                    <a href="#research" class="btn-primary magnetic-btn"><span>Explore My Work</span></a>
+                    <a href="#collaborate" class="btn-secondary magnetic-btn">Let's Collaborate</a>
+                </div>
+            </div>
+
+            <!-- Right Portrait -->
+            <div class="order-1 lg:order-2 flex justify-center reveal" style="transition-delay: 0.2s;">
+                <div class="portrait-container w-80 h-96 lg:w-96 lg:h-[480px]">
+                    <!-- Decorative shapes around portrait -->
+                    <div class="portrait-shape w-4 h-4 top-0 left-1/4" style="background: var(--accent-lavender);"></div>
+                    <div class="portrait-shape w-6 h-6 top-1/4 -right-4" style="background: var(--accent-blue);"></div>
+                    <div class="portrait-shape w-3 h-3 bottom-1/4 -left-6" style="background: var(--accent-sage);"></div>
+                    <div class="portrait-shape w-5 h-5 bottom-0 right-1/4" style="background: var(--accent-coral);"></div>
+                    
+                    <div class="portrait-glow"></div>
+                    <div class="portrait-frame w-full h-full">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Crect fill='%231c2128' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%238b949e' font-family='sans-serif' font-size='16'%3EYour Photo Here%3C/text%3E%3C/svg%3E" alt="Pari Hamirwasia" class="w-full h-full object-cover">
+                    </div>
+
+                    <!-- Interactive Word Bubbles -->
+                    <div class="word-bubble glass -left-4 top-1/4" style="--bubble-color: var(--accent-blue);">
+                        Psychology
+                        <div class="tooltip">Understanding the mind, behaviour, and the complex interplay of thoughts and emotions.</div>
+                    </div>
+                    <div class="word-bubble glass -right-2 top-1/3" style="--bubble-color: var(--accent-lavender);">
+                        Research
+                        <div class="tooltip">Systematic inquiry into human behaviour through qualitative and quantitative methods.</div>
+                    </div>
+                    <div class="word-bubble glass -left-8 bottom-1/3" style="--bubble-color: var(--accent-sage);">
+                        Neuroscience
+                        <div class="tooltip">Exploring how the brain shapes our cognition, emotions, and actions.</div>
+                    </div>
+                    <div class="word-bubble glass -right-4 bottom-1/4" style="--bubble-color: var(--accent-coral);">
+                        AI
+                        <div class="tooltip">Leveraging artificial intelligence to understand and predict human patterns.</div>
+                    </div>
+                    <div class="word-bubble glass left-1/4 -top-4" style="--bubble-color: var(--accent-blue);">
+                        Behaviour
+                        <div class="tooltip">Studying why we act the way we do in different contexts and situations.</div>
+                    </div>
+                    <div class="word-bubble glass right-1/4 -bottom-2" style="--bubble-color: var(--accent-lavender);">
+                        Innovation
+                        <div class="tooltip">Creating new approaches at the intersection of psychology and technology.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[#6e7681]">
+            <span class="text-xs tracking-widest uppercase">Scroll to explore</span>
+            <div class="w-5 h-8 rounded-full border-2 border-current flex justify-center pt-2">
+                <div class="w-1 h-2 bg-current rounded-full animate-bounce"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20 reveal">
+                <p class="section-subtitle mb-4">About Me</p>
+                <h2 class="font-serif text-5xl lg:text-6xl font-light">A Human, In Variables</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children" id="variablesGrid">
+                <div class="variable-card" style="--card-accent: var(--accent-blue);">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(88,166,255,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Curiosity</h3>
+                    <p class="text-sm text-[#8b949e] leading-relaxed">Driven by questions that don't have easy answers. I find myself drawn to the spaces between disciplines where interesting things happen.</p>
+                </div>
+
+                <div class="variable-card" style="--card-accent: var(--accent-lavender);">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(167,139,250,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#a78bfa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Psychology</h3>
+                    <p class="text-sm text-[#8b949e] leading-relaxed">B.Sc. Psychology with AI at Universal AI University. Fascinated by what makes us think, feel, and behave the way we do.</p>
+                </div>
+
+                <div class="variable-card" style="--card-accent: var(--accent-sage);">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(126,207,179,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#7ecfb3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Research</h3>
+                    <p class="text-sm text-[#8b949e] leading-relaxed">From bibliometric analysis to qualitative exploration. I believe good research starts with asking better questions.</p>
+                </div>
+
+                <div class="variable-card" style="--card-accent: var(--accent-coral);">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(247,129,102,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#f78166]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">AI & Technology</h3>
+                    <p class="text-sm text-[#8b949e] leading-relaxed">Exploring how artificial intelligence can enhance psychological research and mental health understanding.</p>
+                </div>
+
+                <div class="variable-card" style="--card-accent: var(--accent-blue);">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(88,166,255,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Creativity</h3>
+                    <p class="text-sm text-[#8b949e] leading-relaxed">Finding novel connections between seemingly unrelated ideas. Innovation happens at the edges of conventional thinking.</p>
+                </div>
+
+                <div class="variable-card" style="--card-accent: var(--accent-lavender);">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(167,139,250,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#a78bfa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Community</h3>
+                    <p class="text-sm text-[#8b949e] leading-relaxed">Believing in collective intelligence. The best ideas emerge when diverse minds collaborate toward shared goals.</p>
+                </div>
+
+                <div class="variable-card md:col-span-2 lg:col-span-2" style="--card-accent: var(--accent-sage);">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-full bg-[rgba(126,207,179,0.1)] flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-[#7ecfb3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2">The Intersection</h3>
+                            <p class="text-[#8b949e] leading-relaxed">I'm interested in what happens when psychology meets data, technology and real-world problems. Not just studying humans in isolation, but understanding how they interact with increasingly complex digital environments—and using that understanding to build something meaningful.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Lab Section -->
+    <section id="research" class="py-32 relative bg-[#161b22]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20 reveal">
+                <p class="section-subtitle mb-4">Portfolio</p>
+                <h2 class="font-serif text-5xl lg:text-6xl font-light">The Research Lab</h2>
+                <p class="mt-6 text-[#8b949e] max-w-2xl mx-auto">Click on any project to explore deeper. Each one represents an exploration of human behaviour through different lenses.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 stagger-children" id="researchGrid">
+                <!-- Project 1 -->
+                <div class="research-card" data-project="1">
+                    <div class="research-card-header">
+                        <div class="flex items-start justify-between mb-4">
+                            <span class="text-xs text-[#6e7681] tracking-wider">PROJECT 01</span>
+                            <svg class="w-5 h-5 text-[#6e7681] expand-icon transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-2">Always Online, Always Tired</h3>
+                        <p class="text-[#8b949e] text-sm">Digital Addiction × Academic Burnout</p>
+                    </div>
+                    <div class="research-card-body">
+                        <div class="p-6 pt-4">
+                            <p class="text-[#8b949e] text-sm leading-relaxed mb-4">Qualitative exploration of digital behaviour and academic burnout among university students. Investigating the relationship between constant connectivity, social media usage patterns, and mental exhaustion in academic settings.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tag">Research</span>
+                                <span class="tag">Psychology</span>
+                                <span class="tag">Behaviour</span>
+                                <span class="tag">Digital</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="research-card" data-project="2">
+                    <div class="research-card-header">
+                        <div class="flex items-start justify-between mb-4">
+                            <span class="text-xs text-[#6e7681] tracking-wider">PROJECT 02</span>
+                            <svg class="w-5 h-5 text-[#6e7681] expand-icon transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-2">The Night-Time Cart</h3>
+                        <p class="text-[#8b949e] text-sm">Quick Commerce × Impulse Spending × Consumer Psychology</p>
+                    </div>
+                    <div class="research-card-body">
+                        <div class="p-6 pt-4">
+                            <p class="text-[#8b949e] text-sm leading-relaxed mb-4">Exploring how spending behaviour on platforms such as Zepto and Blinkit may differ between daytime and nighttime, particularly around impulse purchases, snacks and desserts. What drives late-night consumption decisions?</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tag">Consumer Psychology</span>
+                                <span class="tag">Behaviour</span>
+                                <span class="tag">Data</span>
+                                <span class="tag">Research</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="research-card" data-project="3">
+                    <div class="research-card-header">
+                        <div class="flex items-start justify-between mb-4">
+                            <span class="text-xs text-[#6e7681] tracking-wider">PROJECT 03</span>
+                            <svg class="w-5 h-5 text-[#6e7681] expand-icon transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-2">AI & Mental Health Forecasting</h3>
+                        <p class="text-[#8b949e] text-sm">Bibliometric Analysis × Predictive Analytics</p>
+                    </div>
+                    <div class="research-card-body">
+                        <div class="p-6 pt-4">
+                            <p class="text-[#8b949e] text-sm leading-relaxed mb-4">Bibliometric exploration of AI and predictive analytics in mental-health forecasting. Mapping the landscape of how machine learning is being applied to predict, prevent, and understand mental health outcomes.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tag">AI</span>
+                                <span class="tag">Mental Health</span>
+                                <span class="tag">Bibliometric</span>
+                                <span class="tag">Research</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="research-card" data-project="4">
+                    <div class="research-card-header">
+                        <div class="flex items-start justify-between mb-4">
+                            <span class="text-xs text-[#6e7681] tracking-wider">PROJECT 04</span>
+                            <svg class="w-5 h-5 text-[#6e7681] expand-icon transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-2">AI & Productivity</h3>
+                        <p class="text-[#8b949e] text-sm">Global Bibliometric Exploration</p>
+                    </div>
+                    <div class="research-card-body">
+                        <div class="p-6 pt-4">
+                            <p class="text-[#8b949e] text-sm leading-relaxed mb-4">Global bibliometric exploration of AI's role in productivity enhancement across industries. Examining how artificial intelligence tools are reshaping work patterns, efficiency metrics, and human-AI collaboration.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tag">AI</span>
+                                <span class="tag">Productivity</span>
+                                <span class="tag">Bibliometric</span>
+                                <span class="tag">Data</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="research-card md:col-span-2" data-project="5">
+                    <div class="research-card-header">
+                        <div class="flex items-start justify-between mb-4">
+                            <span class="text-xs text-[#6e7681] tracking-wider">PROJECT 05</span>
+                            <svg class="w-5 h-5 text-[#6e7681] expand-icon transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-2">The Insight-Behaviour Gap</h3>
+                        <p class="text-[#8b949e] text-sm">Treatment Adherence × Psychiatric Settings × Health Psychology</p>
+                    </div>
+                    <div class="research-card-body">
+                        <div class="p-6 pt-4">
+                            <p class="text-[#8b949e] text-sm leading-relaxed mb-4">Exploring why awareness of illness does not always translate into consistent treatment adherence in psychiatric settings. Investigating the cognitive, emotional, and systemic factors that create this critical gap between knowing and doing.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tag">Psychology</span>
+                                <span class="tag">Health</span>
+                                <span class="tag">Behaviour</span>
+                                <span class="tag">Research</span>
+                                <span class="tag">Clinical</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Timeline -->
+    <section id="experience" class="py-32 relative">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-20 reveal">
+                <p class="section-subtitle mb-4">Journey</p>
+                <h2 class="font-serif text-5xl lg:text-6xl font-light">Experience</h2>
+            </div>
+
+            <div class="space-y-0 stagger-children" id="timelineContainer">
+                <!-- Experience 1 -->
+                <div class="timeline-item">
+                    <div class="timeline-dot"><div class="timeline-dot-inner"></div></div>
+                    <div class="glass rounded-2xl p-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
+                            <h3 class="font-serif text-2xl">Neurogen Brain & Spine Institute</h3>
+                            <span class="text-sm text-[#58a6ff] mt-2 sm:mt-0">Clinical Exposure</span>
+                        </div>
+                        <p class="text-[#8b949e] leading-relaxed mb-4">Exposure to neurodevelopmental disorders including autism, ADHD, cerebral palsy, spina bifida and neurorehabilitation. Observed and experienced ABA therapy, speech therapy, occupational therapy, sensory integration, aquatic therapy and family therapy sessions.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs px-3 py-1 rounded-full bg-[rgba(88,166,255,0.1)] text-[#58a6ff]">Neurodevelopment</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[rgba(167,139,250,0.1)] text-[#a78bfa]">Assessments</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[rgba(126,207,179,0.1)] text-[#7ecfb3]">Data Extraction</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[rgba(247,129,102,0.1)] text-[#f78166]">Excel Power Query</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experience 2 -->
+                <div class="timeline-item">
+                    <div class="timeline-dot"><div class="timeline-dot-inner"></div></div>
+                    <div class="glass rounded-2xl p-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
+                            <h3 class="font-serif text-2xl">Manav Neuropsychiatric Hospital</h3>
+                            <span class="text-sm text-[#a78bfa] mt-2 sm:mt-0">Clinical Exposure</span>
+                        </div>
+                        <p class="text-[#8b949e] leading-relaxed mb-4">Exposure to inpatient and outpatient psychiatry, case histories, Mental Status Examinations, psychological assessments, child psychiatry, mood disorders, schizophrenia, anxiety disorders and OCD. Observed EEG, ECT and rTMS procedures.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs px-3 py-1 rounded-full bg-[rgba(88,166,255,0.1)] text-[#58a6ff]">Psychiatry</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[rgba(167,139,250,0.1)] text-[#a78bfa]">EEG / ECT / rTMS</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[rgba(126,207,179,0.1)] text-[#7ecfb3]">MSE</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-[rgba(247,129,102,0.1)] text-[#f78166]">Assessments</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Neuroscience Section -->
+    <section id="neuroscience" class="py-32 relative bg-[#161b22] overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <p class="section-subtitle mb-4">Area of Interest</p>
+                <h2 class="font-serif text-4xl lg:text-5xl font-light max-w-3xl mx-auto">The Brain Isn't A Black Box.<br>It's Just Complicated.</h2>
+                <p class="mt-6 text-[#8b949e] max-w-2xl mx-auto">An area of interest and exposure—not expertise. I'm fascinated by how understanding the brain can inform our approach to psychology, behaviour, and mental health.</p>
+            </div>
+
+            <div class="reveal" style="transition-delay: 0.2s;">
+                <canvas id="neural-canvas"></canvas>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12 stagger-children">
+                <div class="glass rounded-xl p-6 text-center">
+                    <div class="text-3xl font-serif text-[#58a6ff] mb-2">EEG</div>
+                    <p class="text-sm text-[#8b949e]">Electroencephalography observation</p>
+                </div>
+                <div class="glass rounded-xl p-6 text-center">
+                    <div class="text-3xl font-serif text-[#a78bfa] mb-2">ECT</div>
+                    <p class="text-sm text-[#8b949e]">Electroconvulsive therapy exposure</p>
+                </div>
+                <div class="glass rounded-xl p-6 text-center">
+                    <div class="text-3xl font-serif text-[#7ecfb3] mb-2">rTMS</div>
+                    <p class="text-sm text-[#8b949e]">Repetitive transcranial magnetic stimulation</p>
+                </div>
+                <div class="glass rounded-xl p-6 text-center">
+                    <div class="text-3xl font-serif text-[#f78166] mb-2">Neurorehab</div>
+                    <p class="text-sm text-[#8b949e]">Neurodevelopment & rehabilitation</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How I Think Section -->
+    <section id="thinking" class="py-32 relative">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <p class="section-subtitle mb-4">Framework</p>
+                <h2 class="font-serif text-4xl lg:text-5xl font-light">How I Think</h2>
+            </div>
+
+            <div class="reveal" style="transition-delay: 0.2s;">
+                <div class="flow-container">
+                    <div class="flow-node">Psychology</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-node">Behaviour</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-node">Research</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-node">Data</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-node">Technology</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-node">Innovation</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-node">Impact</div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12 reveal" style="transition-delay: 0.4s;">
+                <p class="font-serif text-2xl text-[#8b949e] italic">"I don't like staying inside one discipline."</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 mt-16 stagger-children">
+                <div class="intersection-card">
+                    <strong>Psychology</strong> + <strong>AI</strong>
+                    <span class="block text-sm text-[#6e7681] mt-1">Machine learning meets mental models</span>
+                </div>
+                <div class="intersection-card">
+                    <strong>Consumer Behaviour</strong> + <strong>Data</strong>
+                    <span class="block text-sm text-[#6e7681] mt-1">Understanding decisions through numbers</span>
+                </div>
+                <div class="intersection-card">
+                    <strong>Mental Health</strong> + <strong>Technology</strong>
+                    <span class="block text-sm text-[#6e7681] mt-1">Digital tools for wellbeing</span>
+                </div>
+                <div class="intersection-card">
+                    <strong>Neuroscience</strong> + <strong>Rehabilitation</strong>
+                    <span class="block text-sm text-[#6e7681] mt-1">Brain-based recovery approaches</span>
+                </div>
+                <div class="intersection-card sm:col-span-2">
+                    <strong>Community Psychology</strong> + <strong>Social Innovation</strong>
+                    <span class="block text-sm text-[#6e7681] mt-1">Collective solutions for collective challenges</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Constellation -->
+    <section id="skills" class="py-32 relative bg-[#161b22]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <p class="section-subtitle mb-4">Capabilities</p>
+                <h2 class="font-serif text-4xl lg:text-5xl font-light">Skills Constellation</h2>
+                <p class="mt-4 text-[#8b949e]">Hover over nodes to see details. Each skill connects to others in meaningful ways.</p>
+            </div>
+
+            <div class="reveal" style="transition-delay: 0.2s;">
+                <canvas id="constellation-canvas"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ideas Wall -->
+    <section id="ideas" class="py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <p class="section-subtitle mb-4">Experiments</p>
+                <h2 class="font-serif text-4xl lg:text-5xl font-light">Ideas Wall</h2>
+                <p class="mt-4 text-[#8b949e]">Click any card to reveal the thinking process behind each idea.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children" id="ideasGrid">
+                <div class="idea-card" data-idea="1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-[rgba(88,166,255,0.1)] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        </div>
+                        <h3 class="font-semibold text-lg">Dead Space Economy</h3>
+                    </div>
+                    <p class="text-sm text-[#8b949e]">Turning unused physical spaces into social and economic value.</p>
+                    <div class="idea-steps">
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(247,129,102,0.2)] text-[#f78166]">P</div>
+                            <div><strong class="text-sm">Problem:</strong> <span class="text-[#8b949e] text-sm">Underutilized urban spaces sitting empty while communities lack gathering places.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(167,139,250,0.2)] text-[#a78bfa]">B</div>
+                            <div><strong class="text-sm">Insight:</strong> <span class="text-[#8b949e] text-sm">People seek third places—spaces that aren't home or work—for connection and creativity.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(126,207,179,0.2)] text-[#7ecfb3]">S</div>
+                            <div><strong class="text-sm">Solution:</strong> <span class="text-[#8b949e] text-sm">Platform connecting space owners with community needs—pop-up shops, co-working, events.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(88,166,255,0.2)] text-[#58a6ff]">C</div>
+                            <div><strong class="text-sm">Collaborate?</strong> <span class="text-[#8b949e] text-sm">Urban planners, property managers, community organizers, UX researchers.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="idea-card" data-idea="2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-[rgba(167,139,250,0.1)] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-[#a78bfa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="font-semibold text-lg">Mental Health Escape Room</h3>
+                    </div>
+                    <p class="text-sm text-[#8b949e]">Gamified experiential learning about mental health stigma and help-seeking.</p>
+                    <div class="idea-steps">
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(247,129,102,0.2)] text-[#f78166]">P</div>
+                            <div><strong class="text-sm">Problem:</strong> <span class="text-[#8b949e] text-sm">Mental health education often feels clinical and disconnected from lived experience.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(167,139,250,0.2)] text-[#a78bfa]">B</div>
+                            <div><strong class="text-sm">Insight:</strong> <span class="text-[#8b949e] text-sm">Experiential learning creates empathy and retention far beyond passive information.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(126,207,179,0.2)] text-[#7ecfb3]">S</div>
+                            <div><strong class="text-sm">Solution:</strong> <span class="text-[#8b949e] text-sm">Immersive escape room scenarios simulating mental health challenges and support pathways.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(88,166,255,0.2)] text-[#58a6ff]">C</div>
+                            <div><strong class="text-sm">Collaborate?</strong> <span class="text-[#8b949e] text-sm">Game designers, psychologists, educators, mental health advocates.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="idea-card" data-idea="3">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-[rgba(126,207,179,0.1)] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-[#7ecfb3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        </div>
+                        <h3 class="font-semibold text-lg">Emotion Mapping</h3>
+                    </div>
+                    <p class="text-sm text-[#8b949e]">Visualizing collective emotional landscapes of communities over time.</p>
+                    <div class="idea-steps">
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(247,129,102,0.2)] text-[#f78166]">P</div>
+                            <div><strong class="text-sm">Problem:</strong> <span class="text-[#8b949e] text-sm">Community emotional states are invisible until they manifest in crises.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(167,139,250,0.2)] text-[#a78bfa]">B</div>
+                            <div><strong class="text-sm">Insight:</strong> <span class="text-[#8b949e] text-sm">Patterns exist in how communities experience stress, joy, and resilience together.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(126,207,179,0.2)] text-[#7ecfb3]">S</div>
+                            <div><strong class="text-sm">Solution:</strong> <span class="text-[#8b949e] text-sm">Anonymous micro-check-ins aggregated into heatmaps showing community emotional climate.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(88,166,255,0.2)] text-[#58a6ff]">C</div>
+                            <div><strong class="text-sm">Collaborate?</strong> <span class="text-[#8b949e] text-sm">Data viz experts, community psychologists, app developers, ethicists.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="idea-card" data-idea="4">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-[rgba(247,129,102,0.1)] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-[#f78166]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        </div>
+                        <h3 class="font-semibold text-lg">Student Mental Health Hackathon</h3>
+                    </div>
+                    <p class="text-sm text-[#8b949e]">Student-led rapid prototyping for campus mental health solutions.</p>
+                    <div class="idea-steps">
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(247,129,102,0.2)] text-[#f78166]">P</div>
+                            <div><strong class="text-sm">Problem:</strong> <span class="text-[#8b949e] text-sm">Students face unique mental health challenges but rarely shape the solutions designed for them.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(167,139,250,0.2)] text-[#a78bfa]">B</div>
+                            <div><strong class="text-sm">Insight:</strong> <span class="text-[#8b949e] text-sm">Those closest to problems often have the most innovative perspectives on solving them.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(126,207,179,0.2)] text-[#7ecfb3]">S</div>
+                            <div><strong class="text-sm">Solution:</strong> <span class="text-[#8b949e] text-sm">48-hour hackathon where student teams prototype and pitch mental health interventions.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(88,166,255,0.2)] text-[#58a6ff]">C</div>
+                            <div><strong class="text-sm">Collaborate?</strong> <span class="text-[#8b949e] text-sm">University wellness centers, student councils, tech sponsors, mentors.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="idea-card" data-idea="5">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-[rgba(88,166,255,0.1)] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                        </div>
+                        <h3 class="font-semibold text-lg">Peer Listening Networks</h3>
+                    </div>
+                    <p class="text-sm text-[#8b949e]">Structured peer support systems with training, boundaries, and professional backup.</p>
+                    <div class="idea-steps">
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(247,129,102,0.2)] text-[#f78166]">P</div>
+                            <div><strong class="text-sm">Problem:</strong> <span class="text-[#8b949e] text-sm">Professional mental health services can't meet demand; informal support lacks structure.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(167,139,250,0.2)] text-[#a78bfa]">B</div>
+                            <div><strong class="text-sm">Insight:</strong> <span class="text-[#8b949e] text-sm">People often turn to peers first—but peers need skills and safety nets to help effectively.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(126,207,179,0.2)] text-[#7ecfb3]">S</div>
+                            <div><strong class="text-sm">Solution:</strong> <span class="text-[#8b949e] text-sm">Trained peer listeners with clear protocols, supervision, and warm handoff pathways.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(88,166,255,0.2)] text-[#58a6ff]">C</div>
+                            <div><strong class="text-sm">Collaborate?</strong> <span class="text-[#8b949e] text-sm">Counseling psychologists, training designers, community builders, institutions.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="idea-card" data-idea="6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-[rgba(167,139,250,0.1)] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-[#a78bfa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                        </div>
+                        <h3 class="font-semibold text-lg">Behavioural Design</h3>
+                    </div>
+                    <p class="text-sm text-[#8b949e]">Applying behavioural science principles to product and service design intentionally.</p>
+                    <div class="idea-steps">
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(247,129,102,0.2)] text-[#f78166]">P</div>
+                            <div><strong class="text-sm">Problem:</strong> <span class="text-[#8b949e] text-sm">Most products use behavioural science accidentally or manipulatively, not ethically.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(167,139,250,0.2)] text-[#a78bfa]">B</div>
+                            <div><strong class="text-sm">Insight:</strong> <span class="text-[#8b949e] text-sm">Understanding cognitive biases lets us design for user autonomy, not just engagement.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(126,207,179,0.2)] text-[#7ecfb3]">S</div>
+                            <div><strong class="text-sm">Solution:</strong> <span class="text-[#8b949e] text-sm">Framework and toolkit for ethical behavioural design in product development.</span></div>
+                        </div>
+                        <div class="idea-step">
+                            <div class="idea-step-icon bg-[rgba(88,166,255,0.2)] text-[#58a6ff]">C</div>
+                            <div><strong class="text-sm">Collaborate?</strong> <span class="text-[#8b949e] text-sm">UX researchers, product managers, ethicists, behavioural scientists.</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beyond the Lab -->
+    <section id="beyond" class="py-32 relative bg-[#161b22]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <p class="section-subtitle mb-4">Community</p>
+                <h2 class="font-serif text-4xl lg:text-5xl font-light">Beyond The Lab</h2>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
+                <div class="glass rounded-2xl p-8 hover:border-[#58a6ff] transition-colors">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(88,166,255,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Youth On The Move</h3>
+                    <p class="text-sm text-[#8b949e]">Active involvement in youth-focused initiatives driving change and empowerment.</p>
+                </div>
+
+                <div class="glass rounded-2xl p-8 hover:border-[#a78bfa] transition-colors">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(167,139,250,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#a78bfa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Campus Initiatives</h3>
+                    <p class="text-sm text-[#8b949e]">Leading and participating in various campus programs and student-led projects.</p>
+                </div>
+
+                <div class="glass rounded-2xl p-8 hover:border-[#7ecfb3] transition-colors">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(126,207,179,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#7ecfb3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Mental Health Week</h3>
+                    <p class="text-sm text-[#8b949e]">Organizing and contributing to mental health awareness campaigns and activities.</p>
+                </div>
+
+                <div class="glass rounded-2xl p-8 hover:border-[#f78166] transition-colors">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(247,129,102,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#f78166]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Psychology Committee</h3>
+                    <p class="text-sm text-[#8b949e]">Active member of department committees shaping academic and extracurricular experiences.</p>
+                </div>
+
+                <div class="glass rounded-2xl p-8 hover:border-[#58a6ff] transition-colors">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(88,166,255,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Symposium Coordination</h3>
+                    <p class="text-sm text-[#8b949e]">Coordinating colloquiums, symposiums, and academic discussions bringing minds together.</p>
+                </div>
+
+                <div class="glass rounded-2xl p-8 hover:border-[#a78bfa] transition-colors">
+                    <div class="w-12 h-12 rounded-full bg-[rgba(167,139,250,0.1)] flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-[#a78bfa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Workshops & Wellness</h3>
+                    <p class="text-sm text-[#8b949e]">Facilitating workshops and student wellness initiatives promoting holistic development.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Photo Gallery -->
+    <section id="gallery" class="py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <p class="section-subtitle mb-4">Visual Diary</p>
+                <h2 class="font-serif text-4xl lg:text-5xl font-light">Gallery</h2>
+                <p class="mt-4 text-[#8b949e]">Moments from academics, research, campus life, events, and personal journey.</p>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12 reveal">
+                <button class="gallery-filter active px-5 py-2 rounded-full text-sm border border-[#30363d] transition-all hover:border-[#58a6ff]" data-category="all">All</button>
+                <button class="gallery-filter px-5 py-2 rounded-full text-sm border border-[#30363d] transition-all hover:border-[#58a6ff]" data-category="academic">Academic</button>
+                <button class="gallery-filter px-5 py-2 rounded-full text-sm border border-[#30363d] transition-all hover:border-[#58a6ff]" data-category="research">Research</button>
+                <button class="gallery-filter px-5 py-2 rounded-full text-sm border border-[#30363d] transition-all hover:border-[#58a6ff]" data-category="campus">Campus</button>
+                <button class="gallery-filter px-5 py-2 rounded-full text-sm border border-[#30363d] transition-all hover:border-[#58a6ff]" data-category="events">Events</button>
+                <button class="gallery-filter px-5 py-2 rounded-full text-sm border border-[#30363d] transition-all hover:border-[#58a6ff]" data-category="creative">Creative</button>
+            </div>
+
+            <div class="gallery-grid stagger-children" id="galleryGrid">
+                <!-- Placeholder gallery items - replace with actual images -->
+                <div class="gallery-item" data-category="academic">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%231c2128' width='400' height='300'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%238b949e' font-family='sans-serif'%3EAcademic Photo%3C/text%3E%3C/svg%3E" alt="Academic moment">
+                    <div class="gallery-caption">
+                        <span class="text-xs uppercase tracking-wider text-[#58a6ff]">Academic</span>
+                        <h4 class="font-semibold mt-1">Study Session</h4>
+                        <p class="text-sm text-[#8b949e]">Deep dive into research methodology</p>
+                    </div>
+                </div>
+                <div class="gallery-item" data-category="research">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%231c2128' width='400' height='300'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%238b949e' font-family='sans-serif'%3EResearch Photo%3C/text%3E%3C/svg%3E" alt="Research work">
+                    <div class="gallery-caption">
+                        <span class="text-xs uppercase tracking-wider text-[#a78bfa]">Research</span>
+                        <h4 class="font-semibold mt-1">Data Analysis</h4>
+                        <p class="text-sm text-[#8b949e]">Working with bibliometric data</p>
+                    </div>
+                </div>
+                <div class="gallery-item" data-category="campus">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%231c2128' width='400' height='300'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%238b949e' font-family='sans-serif'%3ECampus Photo%3C/text%3E%3C/svg%3E" alt="Campus life">
+                    <div class="gallery-caption">
+                        <span class="text-xs uppercase tracking-wider text-[#7ecfb3]">Campus</span>
+                        <h4 class="font-semibold mt-1">University Grounds</h4>
+                        <p class="text-sm text-[#8b949e]">Where ideas come alive</p>
+                    </div>
+                </div>
+                <div class="gallery-item" data-category="events">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%231c2128' width='400' height='300'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%238b949e' font-family='sans-serif'%3EEvent Photo%3C/text%3E%3C/svg%3E" alt="Event">
+                    <div class="gallery-caption">
+                        <span class="text-xs uppercase tracking-wider text-[#f78166]">Events</span>
+                        <h4 class="font-semibold mt-1">Mental Health Week</h4>
+                        <p class="text-sm text-[#8b949e]">Organizing awareness campaigns</p>
+                    </div>
+                </div>
+                <div class="gallery-item" data-category="creative">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%231c2128' width='400' height='300'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%238b949e' font-family='sans-serif'%3ECreative Photo%3C/text%3E%3C/svg%3E" alt="Creative work">
+                    <div class="gallery-caption">
+                        <span class="text-xs uppercase tracking-wider text-[#58a6ff]">Creative</span>
+                        <h4 class="font-semibold mt-1">Design Sprint</h4>
+                        <p class="text-sm text-[#8b949e]">Bringing ideas to visual life</p>
+                    </div>
+                </div>
+                <div class="gallery-item" data-category="personal">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%231c2128' width='400' height='300'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%238b949e' font-family='sans-serif'%3EPersonal Photo%3C/text%3E%3C/svg%3E" alt="Personal moment">
+                    <div class="gallery-caption">
+                        <span class="text-xs uppercase tracking-wider text-[#a78bfa]">Personal</span>
+                        <h4 class="font-semibold mt-1">Behind the Scenes</h4>
+                        <p class="text-sm text-[#8b949e]">Life beyond the lab</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Work With Me -->
+    <section id="why" class="py-32 relative bg-[#161b22]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <p class="section-subtitle mb-4">Value Proposition</p>
+                <h2 class="font-serif text-4xl lg:text-5xl font-light">Why Work With Me</h2>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
+                <div class="why-card">
+                    <div class="text-4xl font-serif text-[#58a6ff] mb-4">01</div>
+                    <h3 class="font-semibold text-lg mb-2">I Ask Better Questions</h3>
+                    <p class="text-sm text-[#8b949e]">Good answers come from good questions. I bring curiosity that digs beneath surface-level assumptions.</p>
+                </div>
+
+                <div class="why-card">
+                    <div class="text-4xl font-serif text-[#a78bfa] mb-4">02</div>
+                    <h3 class="font-semibold text-lg mb-2">I Think Across Disciplines</h3>
+                    <p class="text-sm text-[#8b949e]">Problems rarely fit neatly into one field. I connect dots between psychology, tech, data, and human behaviour.</p>
+                </div>
+
+                <div class="why-card">
+                    <div class="text-4xl font-serif text-[#7ecfb3] mb-4">03</div>
+                    <h3 class="font-semibold text-lg mb-2">I Like Evidence</h3>
+                    <p class="text-sm text-[#8b949e]">Opinions are starting points. Data, research, and rigorous thinking are how we get to truth.</p>
+                </div>
+
+                <div class="why-card">
+                    <div class="text-4xl font-serif text-[#f78166] mb-4">04</div>
+                    <h3 class="font-semibold text-lg mb-2">I Can Work With Data</h3>
+                    <p class="text-sm text-[#8b949e]">From SPSS to Python, Excel to VOSviewer—I'm comfortable turning raw data into meaningful insights.</p>
+                </div>
+
+                <div class="why-card">
+                    <div class="text-4xl font-serif text-[#58a6ff] mb-4">05</div>
+                    <h3 class="font-semibold text-lg mb-2">I Like Building</h3>
+                    <p class="text-sm text-[#8b949e]">Thinking is necessary but insufficient. I want to create things—projects, systems, solutions—that exist in the world.</p>
+                </div>
+
+                <div class="why-card">
+                    <div class="text-4xl font-serif text-[#a78bfa] mb-4">06</div>
+                    <h3 class="font-semibold text-lg mb-2">I'm Still Learning</h3>
+                    <p class="text-sm text-[#8b949e]">No pretense of having it figured out. Every collaboration is an opportunity to grow alongside others.</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-20 reveal">
+                <blockquote class="font-serif text-2xl lg:text-3xl text-[#8b949e] italic max-w-3xl mx-auto">
+                    "I'm not trying to have all the answers. I'm interested in asking better questions."
+                </blockquote>
+            </div>
+        </div>
+    </section>
+
+    <!-- Collaboration Section -->
+    <section id="collaborate" class="py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <p class="section-subtitle mb-4">Let's Connect</p>
+                <h2 class="font-serif text-4xl lg:text-6xl font-light">Maybe We Could Build Something Together</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-20 stagger-children">
+                <div class="collab-card" style="--collab-glow: var(--accent-blue); --collab-border: var(--accent-blue);">
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 rounded-2xl bg-[rgba(88,166,255,0.1)] flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-3">Research Collaborations</h3>
+                        <p class="text-[#8b949e] text-sm">Joint studies, literature reviews, data analysis partnerships, or exploratory research in psychology and behaviour.</p>
+                    </div>
+                </div>
+
+                <div class="collab-card" style="--collab-glow: var(--accent-lavender); --collab-border: var(--accent-lavender);">
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 rounded-2xl bg-[rgba(167,139,250,0.1)] flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-[#a78bfa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-3">Psychology x AI</h3>
+                        <p class="text-[#8b949e] text-sm">Projects exploring how machine learning, predictive analytics, and AI can enhance psychological understanding.</p>
+                    </div>
+                </div>
+
+                <div class="collab-card" style="--collab-glow: var(--accent-sage); --collab-border: var(--accent-sage);">
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 rounded-2xl bg-[rgba(126,207,179,0.1)] flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-[#7ecfb3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-3">Consumer Behaviour</h3>
+                        <p class="text-[#8b949e] text-sm">Understanding spending patterns, decision-making processes, and the psychology of consumer choices.</p>
+                    </div>
+                </div>
+
+                <div class="collab-card" style="--collab-glow: var(--accent-coral); --collab-border: var(--accent-coral);">
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 rounded-2xl bg-[rgba(247,129,102,0.1)] flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-[#f78166]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-3">Neuroscience</h3>
+                        <p class="text-[#8b949e] text-sm">Projects related to brain-behaviour relationships, neurorehabilitation, or cognitive neuroscience exploration.</p>
+                    </div>
+                </div>
+
+                <div class="collab-card" style="--collab-glow: var(--accent-blue); --collab-border: var(--accent-blue);">
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 rounded-2xl bg-[rgba(88,166,255,0.1)] flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-3">Social Impact</h3>
+                        <p class="text-[#8b949e] text-sm">Initiatives addressing mental health access, community wellbeing, or youth empowerment through evidence-based approaches.</p>
+                    </div>
+                </div>
+
+                <div class="collab-card" style="--collab-glow: var(--accent-lavender); --collab-border: var(--accent-lavender);">
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 rounded-2xl bg-[rgba(167,139,250,0.1)] flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-[#a78bfa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                        </div>
+                        <h3 class="font-serif text-2xl mb-3">Creative Projects</h3>
+                        <p class="text-[#8b949e] text-sm">Unconventional collaborations—experiential designs, behavioral art, experimental formats, or wild ideas worth testing.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final CTA -->
+            <div class="text-center reveal">
+                <div class="glass rounded-3xl p-12 lg:p-16 max-w-4xl mx-auto">
+                    <h3 class="font-serif text-3xl lg:text-4xl mb-6">Have a Question Worth Exploring?</h3>
+                    <p class="text-[#8b949e] mb-10 max-w-2xl mx-auto">Research collaboration. Internship. Project. Experiment. Crazy idea. I'm listening.</p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <a href="mailto:pari@example.com" class="btn-primary magnetic-btn"><span>Let's Collaborate</span></a>
+                        <a href="#" class="btn-secondary magnetic-btn">LinkedIn</a>
+                        <a href="mailto:pari@example.com" class="btn-secondary magnetic-btn">Email Me</a>
+                        <a href="#" class="btn-secondary magnetic-btn">Download CV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact/Footer -->
+    <footer id="contact" class="py-20 border-t border-[#30363d]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-3 gap-12 mb-16">
+                <div>
+                    <h3 class="font-serif text-2xl mb-4">Pari Hamirwasia</h3>
+                    <p class="text-[#8b949e] text-sm leading-relaxed">B.Sc. Psychology with AI<br>Universal AI University<br>Understanding humans. Building at intersections.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider text-[#6e7681]">Navigation</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">Home</a></li>
+                        <li><a href="#about" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">About</a></li>
+                        <li><a href="#research" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">Research</a></li>
+                        <li><a href="#experience" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">Experience</a></li>
+                        <li><a href="#ideas" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">Ideas</a></li>
+                        <li><a href="#collaborate" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">Collaborate</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider text-[#6e7681]">Connect</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">LinkedIn</a></li>
+                        <li><a href="#" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">Email</a></li>
+                        <li><a href="#" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">GitHub</a></li>
+                        <li><a href="#" class="text-[#8b949e] hover:text-[#58a6ff] transition-colors text-sm">Twitter/X</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-[#30363d] flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-[#6e7681]">2024 Pari Hamirwasia. Designed with curiosity.</p>
+                <p class="text-sm text-[#6e7681]">Psychology x AI x Research x Innovation</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" aria-label="Close lightbox">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <img src="" alt="" id="lightboxImg">
+    </div>
+
+    <script>
+        // Initialize variables first
+        const menuToggle = document.getElementById('menuToggle');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        
+        // Mobile menu functions
+        function closeMobileMenu() {
+            if (menuToggle && mobileMenu) {
+                menuToggle.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            }
+        }
+
+        if (menuToggle && mobileMenu) {
+            menuToggle.addEventListener('click', () => {
+                menuToggle.classList.toggle('active');
+                mobileMenu.classList.toggle('active');
+            });
+        }
+
+        // Scroll reveal with Intersection Observer
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal, .stagger-children').forEach(el => {
+            revealObserver.observe(el);
+        });
+
+        // Research card expansion
+        document.querySelectorAll('.research-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const wasExpanded = card.classList.contains('expanded');
+                document.querySelectorAll('.research-card').forEach(c => c.classList.remove('expanded'));
+                if (!wasExpanded) {
+                    card.classList.add('expanded');
+                    const icon = card.querySelector('.expand-icon');
+                    if (icon) icon.style.transform = 'rotate(180deg)';
+                } else {
+                    const icon = card.querySelector('.expand-icon');
+                    if (icon) icon.style.transform = 'rotate(0deg)';
+                }
+            });
+        });
+
+        // Idea cards reveal
+        document.querySelectorAll('.idea-card').forEach(card => {
+            card.addEventListener('click', () => {
+                card.classList.toggle('revealed');
+            });
+        });
+
+        // Gallery filter
+        const filterBtns = document.querySelectorAll('.gallery-filter');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const category = btn.dataset.category;
+                
+                galleryItems.forEach(item => {
+                    if (category === 'all' || item.dataset.category === category) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Update active filter button style
+        const style = document.createElement('style');
+        style.textContent = `
+            .gallery-filter.active {
+                background: rgba(88, 166, 255, 0.1);
+                border-color: #58a6ff;
+                color: #58a6ff;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Lightbox functionality
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const img = item.querySelector('img');
+                if (img && lightbox && lightboxImg) {
+                    lightboxImg.src = img.src;
+                    lightboxImg.alt = img.alt;
+                    lightbox.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            });
+        });
+
+        if (lightbox) {
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox || e.target.closest('.lightbox-close')) {
+                    lightbox.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+        }
+
+        // Neural Network Canvas Animation
+        function initNeuralCanvas() {
+            const canvas = document.getElementById('neural-canvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            function resize() {
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width * window.devicePixelRatio;
+                canvas.height = rect.height * window.devicePixelRatio;
+                ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const nodes = [
+                { label: 'Cognition', x: 0.15, y: 0.3, color: '#58a6ff', radius: 35 },
+                { label: 'Memory', x: 0.35, y: 0.15, color: '#a78bfa', radius: 30 },
+                { label: 'Attention', x: 0.55, y: 0.35, color: '#7ecfb3', radius: 32 },
+                { label: 'Emotion', x: 0.25, y: 0.6, color: '#f78166', radius: 38 },
+                { label: 'Perception', x: 0.5, y: 0.65, color: '#58a6ff', radius: 28 },
+                { label: 'Learning', x: 0.75, y: 0.25, color: '#a78bfa', radius: 33 },
+                { label: 'Behaviour', x: 0.85, y: 0.6, color: '#7ecfb3', radius: 36 }
+            ];
+
+            let mouseX = 0, mouseY = 0;
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+            });
+
+            function draw() {
+                const w = canvas.width / window.devicePixelRatio;
+                const h = canvas.height / window.devicePixelRatio;
+                
+                ctx.clearRect(0, 0, w, h);
+
+                // Draw connections
+                ctx.lineWidth = 1;
+                for (let i = 0; i < nodes.length; i++) {
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        const n1 = nodes[i];
+                        const n2 = nodes[j];
+                        const x1 = n1.x * w, y1 = n1.y * h;
+                        const x2 = n2.x * w, y2 = n2.y * h;
+                        
+                        const dist = Math.sqrt((x2-x1)**2 + (y2-y1)**2);
+                        const maxDist = Math.sqrt(w**2 + h**2) * 0.6;
+                        const alpha = Math.max(0.05, 1 - dist/maxDist) * 0.3;
+                        
+                        const gradient = ctx.createLinearGradient(x1, y1, x2, y2);
+                        gradient.addColorStop(0, n1.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba'));
+                        gradient.addColorStop(1, n2.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba'));
+                        
+                        ctx.strokeStyle = gradient;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                    }
+                }
+
+                // Draw nodes
+                nodes.forEach(node => {
+                    const x = node.x * w;
+                    const y = node.y * h;
+                    const dx = mouseX - x;
+                    const dy = mouseY - y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    const influence = Math.max(0, 1 - dist/150);
+                    const r = node.radius + influence * 10;
+
+                    // Glow
+                    const glowGradient = ctx.createRadialGradient(x, y, 0, x, y, r * 2);
+                    glowGradient.addColorStop(0, node.color.replace(')', ', 0.2)').replace('#', 'rgba(').replace(/([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i, (m, r, g, b) => `${parseInt(r,16)}, ${parseInt(g,16)}, ${parseInt(b,16)}`));
+                    glowGradient.addColorStop(1, 'transparent');
+                    ctx.fillStyle = glowGradient;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r * 2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Node circle
+                    ctx.fillStyle = '#0d1117';
+                    ctx.strokeStyle = node.color;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Label
+                    ctx.fillStyle = '#f0f6fc';
+                    ctx.font = '12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(node.label, x, y);
+                });
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Skills Constellation Canvas
+        function initConstellationCanvas() {
+            const canvas = document.getElementById('constellation-canvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            function resize() {
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width * window.devicePixelRatio;
+                canvas.height = rect.height * window.devicePixelRatio;
+                ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const categories = [
+                { 
+                    name: 'Psychology', 
+                    color: '#58a6ff',
+                    skills: ['Abnormal Psych', 'Cognitive Psych', 'Assessment', 'Counselling', 'Community Psych', 'Behavioural Science']
+                },
+                { 
+                    name: 'Research', 
+                    color: '#a78bfa',
+                    skills: ['Quantitative', 'Qualitative', 'Mixed Methods', 'Literature Review', 'Bibliometric', 'Content Analysis']
+                },
+                { 
+                    name: 'Tools', 
+                    color: '#7ecfb3',
+                    skills: ['SPSS', 'Excel', 'Power Query', 'Python', 'R', 'Orange', 'MAXQDA', 'VOSviewer', 'Power BI', 'Colab']
+                },
+                { 
+                    name: 'Creative', 
+                    color: '#f78166',
+                    skills: ['Storytelling', 'Digital Marketing', 'Content Creation', 'Campaign Dev']
+                }
+            ];
+
+            let nodes = [];
+            let hoveredNode = null;
+
+            function generateNodes() {
+                nodes = [];
+                const w = canvas.width / window.devicePixelRatio;
+                const h = canvas.height / window.devicePixelRatio;
+                const centerX = w / 2;
+                const centerY = h / 2;
+                const baseRadius = Math.min(w, h) * 0.35;
+
+                categories.forEach((cat, catIdx) => {
+                    const angle = (catIdx / categories.length) * Math.PI * 2 - Math.PI / 2;
+                    const catX = centerX + Math.cos(angle) * baseRadius * 0.5;
+                    const catY = centerY + Math.sin(angle) * baseRadius * 0.5;
+                    
+                    nodes.push({
+                        label: cat.name,
+                        x: catX,
+                        y: catY,
+                        radius: 28,
+                        color: cat.color,
+                        isCategory: true,
+                        categoryIndex: catIdx
+                    });
+
+                    cat.skills.forEach((skill, skillIdx) => {
+                        const skillAngle = angle + ((skillIdx - cat.skills.length/2 + 0.5) * 0.25);
+                        const skillDist = baseRadius * (0.7 + Math.random() * 0.3);
+                        nodes.push({
+                            label: skill,
+                            x: centerX + Math.cos(skillAngle) * skillDist,
+                            y: centerY + Math.sin(skillAngle) * skillDist,
+                            radius: 18,
+                            color: cat.color,
+                            isCategory: false,
+                            categoryIndex: catIdx
+                        });
+                    });
+                });
+            }
+            generateNodes();
+            window.addEventListener('resize', () => {
+                resize();
+                generateNodes();
+            });
+
+            let mouseX = 0, mouseY = 0;
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+                
+                hoveredNode = null;
+                nodes.forEach(node => {
+                    const dx = mouseX - node.x;
+                    const dy = mouseY - node.y;
+                    if (Math.sqrt(dx*dx + dy*dy) < node.radius + 5) {
+                        hoveredNode = node;
+                    }
+                });
+                canvas.style.cursor = hoveredNode ? 'pointer' : 'default';
+            });
+
+            function draw() {
+                const w = canvas.width / window.devicePixelRatio;
+                const h = canvas.height / window.devicePixelRatio;
+                
+                ctx.clearRect(0, 0, w, h);
+
+                // Draw connections within categories
+                categories.forEach((cat, catIdx) => {
+                    const catNode = nodes.find(n => n.isCategory && n.categoryIndex === catIdx);
+                    if (!catNode) return;
+                    
+                    nodes.filter(n => !n.isCategory && n.categoryIndex === catIdx).forEach(skillNode => {
+                        const isHovered = hoveredNode === catNode || hoveredNode === skillNode;
+                        ctx.strokeStyle = cat.color.replace(')', `, ${isHovered ? 0.4 : 0.15})`).replace('rgb', 'rgba').replace('#', 'rgba(').replace(/([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i, (m, r, g, b) => `${parseInt(r,16)}, ${parseInt(g,16)}, ${parseInt(b,16)}`);
+                        ctx.lineWidth = isHovered ? 1.5 : 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(catNode.x, catNode.y);
+                        ctx.lineTo(skillNode.x, skillNode.y);
+                        ctx.stroke();
+                    });
+                });
+
+                // Draw nodes
+                nodes.forEach(node => {
+                    const isHovered = hoveredNode === node;
+                    const isRelatedCat = hoveredNode && !hoveredNode.isCategory && hoveredNode.categoryIndex === node.categoryIndex && node.isCategory;
+                    const r = isHovered ? node.radius * 1.2 : (isRelatedCat ? node.radius * 1.1 : node.radius);
+
+                    if (isHovered || isRelatedCat) {
+                        const glowGradient = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, r * 2.5);
+                        const baseColor = node.color.replace('#', '');
+                        const rr = parseInt(baseColor.substr(0,2), 16);
+                        const gg = parseInt(baseColor.substr(2,2), 16);
+                        const bb = parseInt(baseColor.substr(4,2), 16);
+                        glowGradient.addColorStop(0, `rgba(${rr}, ${gg}, ${bb}, 0.25)`);
+                        glowGradient.addColorStop(1, 'transparent');
+                        ctx.fillStyle = glowGradient;
+                        ctx.beginPath();
+                        ctx.arc(node.x, node.y, r * 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = node.isCategory ? '#0d1117' : (isHovered ? '#1c2128' : '#161b22');
+                    ctx.strokeStyle = node.color;
+                    ctx.lineWidth = isHovered ? 2 : 1.5;
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f0f6fc';
+                    ctx.font = `${node.isCategory ? '600 11' : '400 10'}px Inter, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    const maxWidth = r * 1.8;
+                    let label = node.label;
+                    if (ctx.measureText(label).width > maxWidth) {
+                        while (ctx.measureText(label + '...').width > maxWidth && label.length > 0) {
+                            label = label.slice(0, -1);
+                        }
+                        label += '...';
+                    }
+                    ctx.fillText(label, node.x, node.y);
+                });
+
+                // Tooltip for hovered node
+                if (hoveredNode) {
+                    const tooltipText = hoveredNode.isCategory ? 
+                        `Category: ${categories[hoveredNode.categoryIndex].skills.length} skills` : 
+                        `Skill in ${categories[hoveredNode.categoryIndex].name}`;
+                    
+                    ctx.font = '12px Inter, sans-serif';
+                    const tw = ctx.measureText(tooltipText).width + 16;
+                    const tx = Math.min(Math.max(hoveredNode.x, tw/2 + 10), w - tw/2 - 10);
+                    const ty = hoveredNode.y - hoveredNode.radius - 25;
+                    
+                    ctx.fillStyle = '#1c2128';
+                    ctx.strokeStyle = hoveredNode.color;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(tx - tw/2, ty - 14, tw, 28, 6);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = '#f0f6fc';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(tooltipText, tx, ty);
+                }
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Magnetic button effect
+        document.querySelectorAll('.magnetic-btn').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Initialize canvases when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            initNeuralCanvas();
+            initConstellationCanvas();
+        });
+
+        // Also try initializing immediately in case DOMContentLoaded already fired
+        if (document.readyState !== 'loading') {
+            initNeuralCanvas();
+            initConstellationCanvas();
+        }
+    </script>
+</body>
+</html>
+```
+
+## Summary
+
+I've created a comprehensive, premium portfolio website for Pari Hamirwasia with the following key features:
+
+### Visual Design
+- **Sophisticated color palette**: Deep midnight navy (#0d1117), ivory (#f0f6fc), electric blue (#58a6ff), lavender (#a78bfa), sage (#7ecfb3), coral (#f78166)
+- **Typography**: Cormorant Garamond (serif) for headings, Inter (sans-serif) for body text
+- **Effects**: Subtle grain texture overlay, glass morphism, floating gradient blobs, smooth shadows
+
+### Sections Implemented
+1. **Hero**: Large statement with interactive word bubbles around portrait, CTAs
+2. **About ("A Human, In Variables")**: 7 variable cards showcasing personality dimensions
+3. **Research Lab**: 5 expandable project cards with tags
+4. **Experience**: Interactive timeline with two clinical exposure entries
+5. **Neuroscience**: Animated neural network canvas with interactive nodes
+6. **How I Think**: Flow diagram showing thought process + intersection cards
+7. **Skills Constellation**: Interactive canvas visualization of skills by category
+8. **Ideas Wall**: 6 expandable idea cards with Problem→Insight→Solution→Collaborate flow
+9. **Beyond the Lab**: Community and creative work showcase
+10. **Photo Gallery**: Filterable masonry layout with lightbox
+11. **Why Work With Me**: 6 value proposition cards
+12. **Collaboration**: Main CTA section with collaboration type cards
+
+### Interactions
+- Scroll-triggered reveal animations with stagger effects
+- Expandable research and idea cards
+- Interactive neural network and skill constellation canvases
+- Gallery filtering and lightbox viewing
+- Magnetic button hover effects
+- Mobile-responsive navigation with hamburger menu
+- Parallax-like floating background shapes
